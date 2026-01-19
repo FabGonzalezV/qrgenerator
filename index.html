@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Generador de Códigos QR - UTM</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+  <style>
+    * {margin:0;padding:0;box-sizing:border-box}
+    html, body {height:100%;overflow-x:hidden}
+    body {
+      font-family: system-ui,-apple-system,Segoe UI,Roboto,Oxygen,Ubuntu,Cantarell,sans-serif;
+      background: linear-gradient(135deg,#1e3a8a 0%,#3b82f6 50%,#60a5fa 100%);
+      display:flex;
+      flex-direction:column;
+    }
+    .main-content {
+      flex:1;
+      display:flex;
+      justify-content:center;
+      align-items:center;
+      padding:12px;
+      overflow-y:auto;
+    }
+    .container {
+      background:white;
+      border-radius:16px;
+      box-shadow:0 10px 40px rgba(0,0,0,.25);
+      padding:20px;
+      width:100%;
+      max-width:440px;
+      margin:auto;
+    }
+    .header {
+      text-align:center;
+      margin-bottom:16px;
+      padding-bottom:12px;
+      border-bottom:2px solid #e5e7eb;
+    }
+    .logo-img {
+      width:80px;
+      height:80px;
+      object-fit:contain;
+      margin:0 auto 8px;
+      display:block;
+    }
+    h1 {
+      color:#1e3a8a;
+      font-size:17px;
+      font-weight:700;
+      line-height:1.3;
+      margin-bottom:2px;
+    }
+    .subtitle {
+      color:#6b7280;
+      font-size:14px;
+      font-weight:500;
+    }
+    label {
+      display:block;
+      color:#374151;
+      font-weight:600;
+      margin-bottom:6px;
+      font-size:13px;
+    }
+    input[type="text"] {
+      width:100%;
+      padding:10px 12px;
+      border:2px solid #e5e7eb;
+      border-radius:8px;
+      font-size:14px;
+      transition:all .3s;
+    }
+    input[type="text"]:focus {
+      border-color:#3b82f6;
+      outline:none;
+      box-shadow:0 0 0 3px rgba(59,130,246,.1);
+    }
+    .slider-group {margin:14px 0}
+    .slider-label {
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      margin-bottom:6px;
+    }
+    .size-value {
+      background:#3b82f6;
+      color:white;
+      padding:3px 10px;
+      border-radius:12px;
+      font-size:12px;
+      font-weight:600;
+    }
+    input[type="range"] {
+      width:100%;
+      height:5px;
+      border-radius:5px;
+      background:#e5e7eb;
+      outline:none;
+      -webkit-appearance:none;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance:none;
+      width:18px;
+      height:18px;
+      border-radius:50%;
+      background:#3b82f6;
+      cursor:pointer;
+      transition:all .2s;
+    }
+    input[type="range"]::-webkit-slider-thumb:hover {
+      background:#2563eb;
+      transform:scale(1.15);
+    }
+    input[type="range"]::-moz-range-thumb {
+      width:18px;
+      height:18px;
+      border-radius:50%;
+      background:#3b82f6;
+      cursor:pointer;
+      border:none;
+      transition:all .2s;
+    }
+    input[type="range"]::-moz-range-thumb:hover {
+      background:#2563eb;
+      transform:scale(1.15);
+    }
+    .qr-container {
+      display:flex;
+      justify-content:center;
+      align-items:center;
+      background:#f9fafb;
+      border-radius:10px;
+      border:2px dashed #d1d5db;
+      padding:16px;
+      min-height:200px;
+      margin:14px 0;
+    }
+    #qrcode img {
+      border-radius:6px;
+      box-shadow:0 4px 12px rgba(0,0,0,.1);
+      image-rendering:pixelated;
+      max-width:100%;
+      height:auto;
+    }
+    .placeholder {
+      color:#9ca3af;
+      font-size:13px;
+      text-align:center;
+      line-height:1.5;
+    }
+    .button-group {
+      display:grid;
+      gap:10px;
+    }
+    button {
+      border:none;
+      border-radius:8px;
+      padding:12px;
+      font-size:15px;
+      font-weight:600;
+      cursor:pointer;
+      transition:all .2s;
+    }
+    .btn-generate {
+      background:#3b82f6;
+      color:white;
+    }
+    .btn-generate:hover {
+      background:#2563eb;
+      transform:translateY(-1px);
+      box-shadow:0 4px 10px rgba(59,130,246,.3);
+    }
+    .btn-generate:active {
+      transform:translateY(0);
+    }
+    .btn-download {
+      background:#10b981;
+      color:white;
+    }
+    .btn-download:hover:not(:disabled) {
+      background:#059669;
+      transform:translateY(-1px);
+      box-shadow:0 4px 10px rgba(16,185,129,.3);
+    }
+    .btn-download:active:not(:disabled) {
+      transform:translateY(0);
+    }
+    .btn-download:disabled {
+      background:#d1d5db;
+      cursor:not-allowed;
+      opacity:.6;
+    }
+    .error-message {
+      color:#ef4444;
+      font-size:12px;
+      margin-top:5px;
+      display:none;
+      font-weight:500;
+    }
+    .error-message.show {display:block}
+    
+    footer {
+      background:rgba(255,255,255,.95);
+      backdrop-filter:blur(10px);
+      border-top:1px solid rgba(255,255,255,.2);
+      padding:14px 16px;
+      box-shadow:0 -2px 10px rgba(0,0,0,.05);
+    }
+    .footer-content {
+      max-width:1200px;
+      margin:0 auto;
+      text-align:center;
+    }
+    .footer-title {
+      color:#1e3a8a;
+      font-weight:700;
+      font-size:13px;
+      margin-bottom:4px;
+    }
+    .footer-text {
+      color:#4b5563;
+      font-size:12px;
+      line-height:1.5;
+    }
+    .footer-rights {
+      color:#6b7280;
+      font-size:11px;
+      margin-top:4px;
+      font-weight:500;
+    }
+
+    @media(min-width:480px) {
+      .container {
+        padding:24px;
+        max-width:480px;
+      }
+      h1 {font-size:19px}
+      .subtitle {font-size:15px}
+      .logo-img {width:90px;height:90px}
+      .qr-container {min-height:220px;padding:18px}
+    }
+
+    @media(min-width:768px) {
+      .main-content {padding:20px}
+      .container {
+        padding:28px;
+        max-width:500px;
+        border-radius:18px;
+      }
+      h1 {font-size:21px}
+      .subtitle {font-size:16px}
+      .logo-img {width:100px;height:100px;margin-bottom:10px}
+      label {font-size:14px}
+      input[type="text"] {padding:11px 13px;font-size:15px}
+      .qr-container {min-height:240px;padding:20px}
+      button {padding:13px;font-size:16px}
+      footer {padding:16px 24px}
+      .footer-title {font-size:14px;margin-bottom:5px}
+      .footer-text {font-size:13px}
+      .footer-rights {font-size:12px;margin-top:5px}
+    }
+    
+    @media(min-width:1024px) {
+      .main-content {padding:24px}
+      .container {
+        padding:32px;
+        max-width:520px;
+        border-radius:20px;
+      }
+      h1 {font-size:23px}
+      .subtitle {font-size:17px}
+      .logo-img {width:110px;height:110px;margin-bottom:12px}
+      .qr-container {min-height:260px}
+      footer {padding:18px 32px}
+      .footer-content {
+        display:flex;
+        justify-content:center;
+        align-items:center;
+        gap:12px;
+        flex-wrap:wrap;
+      }
+      .footer-title, .footer-text, .footer-rights {
+        margin:0;
+      }
+      .footer-title::after {
+        content:"|";
+        margin-left:12px;
+        color:#d1d5db;
+      }
+      .footer-text::after {
+        content:"|";
+        margin-left:12px;
+        color:#d1d5db;
+      }
+    }
+
+    @media(max-height:700px) {
+      .main-content {padding:8px}
+      .container {padding:16px}
+      .header {margin-bottom:12px;padding-bottom:10px}
+      .logo-img {width:60px;height:60px;margin-bottom:6px}
+      h1 {font-size:16px}
+      .subtitle {font-size:13px}
+      .slider-group {margin:10px 0}
+      .qr-container {min-height:160px;padding:12px}
+      footer {padding:10px 16px}
+    }
+  </style>
+</head>
+<body>
+  <div class="main-content">
+    <div class="container">
+      <div class="header">
+        <img src="https://www.utm.mx/docus/red/utm.jpg" alt="Logo UTM" class="logo-img">
+        <h1>Universidad Tecnológica de la Mixteca</h1>
+        <p class="subtitle">Generador de Código QR</p>
+      </div>
+
+      <div class="input-group">
+        <label for="urlInput">URL o enlace(link) </label>
+        <input type="text" id="urlInput" placeholder="https://ejemplo.com">
+        <div id="errorMessage" class="error-message">Por favor, ingresa una URL o enlace(link) válido</div>
+      </div>
+
+      <div class="slider-group">
+        <div class="slider-label">
+          <label for="sizeSlider">Tamaño del QR</label>
+          <span id="sizeValue" class="size-value">256 x 256 px</span>
+        </div>
+        <input type="range" id="sizeSlider" min="128" max="512" value="256" step="32">
+      </div>
+
+      <div class="qr-container">
+        <div id="qrcode"><div class="placeholder">El código QR aparecerá aquí</div></div>
+      </div>
+
+      <div class="button-group">
+        <button class="btn-generate" id="generateBtn">Generar Código QR</button>
+        <button class="btn-download" id="downloadBtn" disabled>Descargar QR</button>
+      </div>
+    </div>
+  </div>
+
+  <footer>
+    <div class="footer-content">
+      <div class="footer-title">Universidad Tecnológica de la Mixteca</div>
+      <div class="footer-text">Departamento de Red de Cómputo</div>
+      <div class="footer-rights">© 2026 UTM - Todos los derechos reservados</div>
+    </div>
+  </footer>
+
+  <script>
+    const urlInput = document.getElementById('urlInput');
+    const sizeSlider = document.getElementById('sizeSlider');
+    const sizeValue = document.getElementById('sizeValue');
+    const generateBtn = document.getElementById('generateBtn');
+    const downloadBtn = document.getElementById('downloadBtn');
+    const qrcodeDiv = document.getElementById('qrcode');
+    const errorMessage = document.getElementById('errorMessage');
+
+    let currentQRDataUrl = null;
+
+    sizeSlider.addEventListener('input', e => {
+      sizeValue.textContent = `${e.target.value} x ${e.target.value} px`;
+    });
+
+    function isValidInput(text) {
+      return text && text.trim().length > 0;
+    }
+
+    function generateQR() {
+      const text = urlInput.value.trim();
+      const size = parseInt(sizeSlider.value, 10);
+
+      if (!isValidInput(text)) {
+        errorMessage.classList.add('show');
+        return;
+      }
+      errorMessage.classList.remove('show');
+
+      try {
+        const typeNumber = 0;
+        const errorCorrectionLevel = 'H';
+        const qr = qrcode(typeNumber, errorCorrectionLevel);
+        qr.addData(text);
+        qr.make();
+
+        const cellSize = Math.floor(size / qr.getModuleCount());
+        const margin = 4;
+        currentQRDataUrl = qr.createDataURL(cellSize, margin);
+
+        qrcodeDiv.innerHTML = `<img src="${currentQRDataUrl}" alt="Código QR" style="width:${size}px;height:${size}px;">`;
+        downloadBtn.disabled = false;
+
+      } catch (error) {
+        console.error('Error al generar QR:', error);
+        errorMessage.textContent = 'Error al generar el código QR';
+        errorMessage.classList.add('show');
+      }
+    }
+
+    function downloadQR() {
+      if (!currentQRDataUrl) return;
+
+      const link = document.createElement('a');
+      link.download = 'qrcode.png';
+      link.href = currentQRDataUrl;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+    }
+
+    generateBtn.addEventListener('click', generateQR);
+    downloadBtn.addEventListener('click', downloadQR);
+    urlInput.addEventListener('keypress', e => {
+      if (e.key === 'Enter') generateQR();
+    });
+  </script>
+</body>
+</html>

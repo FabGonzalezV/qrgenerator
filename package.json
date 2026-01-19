@@ -1,0 +1,21 @@
+{
+  "name": "qrgenerator",
+  "version": "1.0.0",
+  "description": "Generador de qr",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "keywords": [
+    "node",
+    "js",
+    "js",
+    "javascript"
+  ],
+  "author": "Armando Fabian Gonzalez Valentin",
+  "license": "MIT",
+  "dependencies": {
+    "qrcode": "^1.5.4",
+    "sharp": "^0.33.5"
+  }
+}
